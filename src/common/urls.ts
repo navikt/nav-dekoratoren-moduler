@@ -16,8 +16,8 @@ const externalUrls: NaisUrls = {
 } as const;
 
 const serviceUrls: NaisUrls = {
-    prod: "http://nav-dekoratoren.personbruker",
-    dev: "http://nav-dekoratoren.personbruker",
+    prod: "http://nav-dekoratoren.navno",
+    dev: "http://nav-dekoratoren.navno",
     beta: "http://nav-dekoratoren-beta.navno",
     betaTms: "http://nav-dekoratoren-beta-tms.navno",
     dev3: "http://nav-dekoratoren-dev3.navno",

@@ -26,17 +26,17 @@ describe("withMetadata", () => {
 
     test("SSR: concatenates NAIS_APP_NAME and NAIS_NAMESPACE into teamName", () => {
         process.env.NAIS_APP_NAME = "jabberwock";
-        process.env.NAIS_NAMESPACE = "personbruker";
+        process.env.NAIS_NAMESPACE = "navno";
 
         const params = withMetadata(undefined, "ssr");
 
-        expect(params.teamName).toBe("jabberwock.personbruker");
+        expect(params.teamName).toBe("jabberwock.navno");
     });
 
     test("SSR: falls back to the explicit teamName prop when NAIS_APP_NAME is missing", () => {
-        const params = withMetadata({ teamName: "jabberwock.personbruker" }, "ssr");
+        const params = withMetadata({ teamName: "jabberwock.navno" }, "ssr");
 
-        expect(params.teamName).toBe("jabberwock.personbruker");
+        expect(params.teamName).toBe("jabberwock.navno");
         expect(console.warn).toHaveBeenCalled();
     });
 
@@ -49,11 +49,11 @@ describe("withMetadata", () => {
 
     test("SSR: NAIS_APP_NAME takes precedence over an explicit teamName prop", () => {
         process.env.NAIS_APP_NAME = "fra-env";
-        process.env.NAIS_NAMESPACE = "personbruker";
+        process.env.NAIS_NAMESPACE = "navno";
 
         const params = withMetadata({ teamName: "fra-prop.navno" }, "ssr");
 
-        expect(params.teamName).toBe("fra-env.personbruker");
+        expect(params.teamName).toBe("fra-env.navno");
     });
 
     test("SSR: warns and falls back to the teamName prop when NAIS_NAMESPACE is missing", () => {
@@ -65,49 +65,64 @@ describe("withMetadata", () => {
         expect(console.warn).toHaveBeenCalled();
     });
 
-    test.each(["min-app", "Min-App.personbruker", "min_app.personbruker", ".personbruker", "min-app.", "min..app", "min app.personbruker", "min/app.personbruker"])(
+    test.each([
+        "min-app",
+        "Min-App.navno",
+        "min_app.navno",
+        ".navno",
+        "min-app.",
+        "min..app",
+        "min app.navno",
+        "min/app.navno",
+    ])(
         "SSR: omits invalid explicit teamName %s and warns in the app",
         (teamName) => {
             const params = withMetadata({ teamName, language: "nb" }, "ssr");
 
             expect(params).not.toHaveProperty("teamName");
             expect(params.language).toBe("nb");
-            expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("teamName har ugyldig format"));
+            expect(console.warn).toHaveBeenCalledWith(
+                expect.stringContaining("teamName har ugyldig format"),
+            );
         },
     );
 
     test("SSR: omits an invalid teamName derived from NAIS variables and warns once", () => {
         process.env.NAIS_APP_NAME = "Min_App";
-        process.env.NAIS_NAMESPACE = "personbruker";
+        process.env.NAIS_NAMESPACE = "navno";
 
         const params = withMetadata(undefined, "ssr");
         withMetadata(undefined, "ssr");
 
         expect(params).not.toHaveProperty("teamName");
         expect(console.warn).toHaveBeenCalledTimes(1);
-        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("teamName har ugyldig format"));
+        expect(console.warn).toHaveBeenCalledWith(
+            expect.stringContaining("teamName har ugyldig format"),
+        );
     });
 
     test("SSR: warns and uses the explicit teamName when process is undefined", () => {
         vi.stubGlobal("process", undefined);
 
-        const params = withMetadata({ teamName: "min-app.personbruker" }, "ssr");
+        const params = withMetadata({ teamName: "min-app.navno" }, "ssr");
 
-        expect(params.teamName).toBe("min-app.personbruker");
-        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("NAIS_APP_NAME"));
+        expect(params.teamName).toBe("min-app.navno");
+        expect(console.warn).toHaveBeenCalledWith(
+            expect.stringContaining("NAIS_APP_NAME"),
+        );
     });
 
     test("CSR (browser): uses the explicit teamName prop", () => {
         vi.stubGlobal("process", undefined);
 
-        const params = withMetadata({ teamName: "jabberwock.personbruker" }, "csr");
+        const params = withMetadata({ teamName: "jabberwock.navno" }, "csr");
 
-        expect(params.teamName).toBe("jabberwock.personbruker");
+        expect(params.teamName).toBe("jabberwock.navno");
     });
 
     test("CSR: uses only params.teamName even when NAIS variables are defined", () => {
         process.env.NAIS_APP_NAME = "fra-env";
-        process.env.NAIS_NAMESPACE = "personbruker";
+        process.env.NAIS_NAMESPACE = "navno";
 
         const params = withMetadata({ teamName: "fra-prop.navno" }, "csr");
 
@@ -117,7 +132,7 @@ describe("withMetadata", () => {
 
     test("CSR: warns once when teamName is missing even when NAIS variables are defined", () => {
         process.env.NAIS_APP_NAME = "fra-env";
-        process.env.NAIS_NAMESPACE = "personbruker";
+        process.env.NAIS_NAMESPACE = "navno";
 
         const params = withMetadata(undefined, "csr");
         withMetadata(undefined, "csr");
@@ -125,19 +140,23 @@ describe("withMetadata", () => {
         expect(params).not.toHaveProperty("teamName");
         expect(console.warn).toHaveBeenCalledTimes(1);
         expect(console.warn).toHaveBeenCalledWith(
-            expect.stringContaining('params: { teamName: "<app>.<namespace>" }'),
+            expect.stringContaining(
+                'params: { teamName: "<app>.<namespace>" }',
+            ),
         );
     });
 
     test("CSR (browser): omits an invalid teamName and warns once", () => {
         vi.stubGlobal("process", undefined);
 
-        const params = withMetadata({ teamName: "Min App.personbruker" }, "csr");
-        withMetadata({ teamName: "Min App.personbruker" }, "csr");
+        const params = withMetadata({ teamName: "Min App.navno" }, "csr");
+        withMetadata({ teamName: "Min App.navno" }, "csr");
 
         expect(params).not.toHaveProperty("teamName");
         expect(console.warn).toHaveBeenCalledTimes(1);
-        expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("teamName har ugyldig format"));
+        expect(console.warn).toHaveBeenCalledWith(
+            expect.stringContaining("teamName har ugyldig format"),
+        );
     });
 
     test("CSR (browser): omits teamName and warns when no prop is provided", () => {
@@ -147,7 +166,9 @@ describe("withMetadata", () => {
 
         expect(params.teamName).toBeUndefined();
         expect(console.warn).toHaveBeenCalledWith(
-            expect.stringContaining('params: { teamName: "<app>.<namespace>" }'),
+            expect.stringContaining(
+                'params: { teamName: "<app>.<namespace>" }',
+            ),
         );
     });
 
@@ -181,7 +202,9 @@ describe("withMetadata", () => {
 
         const params = withMetadata(undefined, "ssr");
 
-        expect(params.decoratorModulerBuildApp).toBe("@navikt/min-app-frontend");
+        expect(params.decoratorModulerBuildApp).toBe(
+            "@navikt/min-app-frontend",
+        );
     });
 
     test("SSR during next build: omits invalid app identifiers", () => {

@@ -32,15 +32,15 @@ npm run lint:moduler # Lint only moduler + typecheck
 Dual build system: **SSR** (recommended) + **CSR** (fallback)
 
 - **SSR** (`src/ssr/` → `ssr/index.js`) - CommonJS, import from `@navikt/nav-dekoratoren-moduler/ssr`
-  - Server-side: `fetchDecoratorHtml`, `fetchDecoratorReact`, `injectDecoratorServerSide`, `buildCspHeader`
-  - Fetches from decorator service with 1-hour cache + version watching
-  - Falls back to CSR placeholders on fetch failure (3 retries)
+    - Server-side: `fetchDecoratorHtml`, `fetchDecoratorReact`, `injectDecoratorServerSide`, `buildCspHeader`
+    - Fetches from decorator service with 1-hour cache + version watching
+    - Falls back to CSR placeholders on fetch failure (3 retries)
 
 - **CSR** (`src/csr/` → `csr/index.js`) - UMD, import from `@navikt/nav-dekoratoren-moduler`
-  - Client-side: `injectDecoratorClientSide`, `setParams`, `onLanguageSelect`, `onBreadcrumbClick`
-  - Analytics: `getAnalyticsInstance`, `logAnalyticsEvent`
-  - Consent helpers: `awaitDecoratorData`, `setNavCookie`, `navSessionStorage`, `navLocalStorage`
-  - ⚠️ CSR causes layout shifts - use SSR when possible
+    - Client-side: `injectDecoratorClientSide`, `setParams`, `onLanguageSelect`, `onBreadcrumbClick`
+    - Analytics: `getAnalyticsInstance`, `logAnalyticsEvent`
+    - Consent helpers: `awaitDecoratorData`, `setNavCookie`, `navSessionStorage`, `navLocalStorage`
+    - ⚠️ CSR causes layout shifts - use SSR when possible
 
 - **Common** (`src/common/`) - Shared types, URL construction, CSR fallback elements
 
@@ -49,29 +49,34 @@ Dual build system: **SSR** (recommended) + **CSR** (fallback)
 **Build order**: Always `npm run build:csr` before `npm run build` (cross-dependencies exist)
 
 **Rollup rootDirs**: Each bundle can import from its own dir + common
+
 - CSR: `rootDirs: ["src/csr", "src/common"]`
 - SSR: `rootDirs: ["src/ssr", "src/common"]`
 
 **Environment types**: `"prod"|"dev"|"beta"|"betaTms"|"localhost"`
+
 - localhost requires `{ env: "localhost", localUrl: "..." }`
 - Service discovery auto-detects NAIS GCP clusters via `process.env.NAIS_CLUSTER_NAME`
-- Uses internal URLs (`http://nav-dekoratoren.personbruker`) in NAIS, external URLs otherwise
+- Uses internal URLs (`http://nav-dekoratoren.navno`) in NAIS, external URLs otherwise
 
 **SSR fallback**: Fetch fails after 3 retries → falls back to CSR placeholder HTML
+
 ```ts
 return res?.elements || this.csrFallback(props);
 ```
 
 **Test patterns**: Colocated `.test.ts` files, always clear state in hooks
+
 ```ts
 beforeEach(() => {
-  clearDecoratorElementsState();
-  clearDecoratorWatcherState();
-  fetchMock.resetMocks();
+    clearDecoratorElementsState();
+    clearDecoratorWatcherState();
+    fetchMock.resetMocks();
 });
 ```
 
 **Consent (ekomloven since Jan 2025)**: Never use raw `document.cookie`/`localStorage` directly
+
 - Use `awaitDecoratorData()` before cookie operations at startup
 - Use `setNavCookie()`/`getNavCookie()` instead of raw cookies
 - Use `navSessionStorage`/`navLocalStorage` instead of raw storage
